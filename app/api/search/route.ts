@@ -80,6 +80,7 @@ export async function GET(req: NextRequest) {
   const { data: matches, error: searchErr } = await db.rpc('search_threads', {
     query_embedding: embedding,
     match_count: 10,
+    match_threshold: 0.45,
   });
   if (searchErr) return NextResponse.json({ error: searchErr.message }, { status: 500 });
   if (!matches?.length) return NextResponse.json({ answer: '', threads: [], topMembers: [] });

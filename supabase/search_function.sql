@@ -3,7 +3,8 @@
 
 CREATE OR REPLACE FUNCTION search_threads(
   query_embedding vector(1536),
-  match_count int DEFAULT 10
+  match_count int DEFAULT 10,
+  match_threshold float DEFAULT 0.45
 )
 RETURNS TABLE (
   slack_ts text,
@@ -31,6 +32,7 @@ AS $$
   WHERE thread_ts IS NULL
     AND deleted_at IS NULL
     AND embedding IS NOT NULL
+    AND 1 - (embedding <=> query_embedding) >= match_threshold
   ORDER BY embedding <=> query_embedding
   LIMIT match_count;
 $$;
