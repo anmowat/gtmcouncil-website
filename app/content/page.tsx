@@ -45,7 +45,11 @@ export default function ContentPage() {
           </h1>
           <p className="text-lg text-gray-600">
             Our members think deeply about how AI is impacting GTM, and we love to share insights
-            from the group, our podcast, and key articles from our substack here as resources for everybody.
+            from the group,{' '}
+            <a href="https://www.gtmcouncil.com/podcast" className="underline hover:text-gray-900 transition-colors">our podcast</a>
+            , and key articles from{' '}
+            <a href="https://gtmcouncil.substack.com/" className="underline hover:text-gray-900 transition-colors">our substack</a>
+            {' '}here as resources for everybody.
           </p>
         </div>
       </section>
