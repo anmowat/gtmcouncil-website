@@ -51,7 +51,8 @@ export interface AnonMember {
 }
 
 function slackUrl(channelId: string, slackTs: string) {
-  return `https://slack.com/app_redirect?channel=${channelId}&message_ts=${slackTs}`;
+  const ts = slackTs.replace('.', '');
+  return `https://gtmcouncil.slack.com/archives/${channelId}/p${ts}`;
 }
 
 function truncate(text: string, max: number) {
