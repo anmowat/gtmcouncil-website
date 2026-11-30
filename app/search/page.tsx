@@ -14,17 +14,22 @@ export default async function SearchPage() {
   return (
     <div className="min-h-screen bg-white">
       <div className="max-w-3xl mx-auto px-4 py-10">
-        <h1 className="text-2xl font-bold text-[#011224] mb-1">Search the Community</h1>
+        <h1 className="text-2xl font-bold text-[#011224] mb-1">
+          Search the GTM Council Community
+        </h1>
         <p className="text-sm text-gray-500 mb-6">
-          Ask a question to find insights from GTM Council Slack discussions.
-          {!isLoggedIn && (
-            <span>
-              {' '}
-              <a href="/members/login?from=/search" className="text-[#c4921a] hover:underline">
-                Sign in
-              </a>{' '}
-              for detailed answers with specific threads and member names.
-            </span>
+          {isLoggedIn ? (
+            'Members can search all discussions since Oct 1, 2026.'
+          ) : (
+            <>
+              Guests can see anonymized summaries.{' '}
+              <a
+                href="/members/login?from=/search"
+                className="inline-block bg-[#011224] text-white text-xs font-medium px-3 py-1 rounded-full hover:bg-[#011224]/80 transition-colors"
+              >
+                Log in here
+              </a>
+            </>
           )}
         </p>
         <SearchClient isLoggedIn={isLoggedIn} />

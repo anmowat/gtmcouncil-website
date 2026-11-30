@@ -9,6 +9,8 @@ interface SearchData {
   topMembers: (TopMember | AnonMember)[];
 }
 
+type Tab = 'ai' | 'contributors' | 'threads';
+
 function isFullThread(t: ThreadResult | ThreadPreview): t is ThreadResult {
   return 'slack_url' in t;
 }
@@ -22,137 +24,126 @@ function formatDate(iso: string) {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-function AnswerCard({
-  answer,
-  isLoggedIn,
-  threadCount,
-}: {
-  answer: string;
-  isLoggedIn: boolean;
-  threadCount: number;
-}) {
+function GuestCTA() {
   return (
-    <div className="bg-[#011224] rounded-xl p-5 mb-6">
-      <div className="flex items-center gap-2 mb-3">
-        <span className="text-xs font-medium bg-[#c4921a] text-white px-2 py-0.5 rounded-full">
-          AI Summary
-        </span>
-        <span className="text-xs text-gray-400">
-          from {threadCount} relevant {threadCount === 1 ? 'thread' : 'threads'}
-          {!isLoggedIn && ' · anonymized'}
-        </span>
+    <div className="text-center py-12">
+      <p className="text-sm text-gray-500 mb-4">
+        Guests can see anonymized summaries.
+      </p>
+      <a
+        href="/members/login?from=/search"
+        className="inline-block bg-[#011224] text-white text-sm font-medium px-5 py-2.5 rounded-lg hover:bg-[#011224]/80 transition-colors"
+      >
+        Log in here
+      </a>
+    </div>
+  );
+}
+
+function AnswerTab({ answer, threadCount }: { answer: string; threadCount: number }) {
+  if (!answer) {
+    return (
+      <div className="text-sm text-gray-400 text-center py-10">
+        No insights found. Try rephrasing your question.
+      </div>
+    );
+  }
+  return (
+    <div className="bg-[#011224] rounded-xl p-5">
+      <div className="text-xs text-gray-400 mb-3">
+        Based on {threadCount} relevant {threadCount === 1 ? 'thread' : 'threads'}
       </div>
       <div className="text-sm text-gray-200 leading-relaxed whitespace-pre-wrap">{answer}</div>
-      {!isLoggedIn && (
-        <div className="mt-4 pt-4 border-t border-white/10">
-          <a
-            href="/members/login?from=/search"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#c4921a] hover:text-amber-400 transition-colors"
-          >
-            Sign in for detailed answers with member names and thread links →
-          </a>
-        </div>
-      )}
     </div>
   );
 }
 
-function ThreadCard({
-  thread,
-  isLoggedIn,
-}: {
-  thread: ThreadResult | ThreadPreview;
-  isLoggedIn: boolean;
-}) {
-  const full = isFullThread(thread);
-  const preview = full ? thread.messages[0]?.text_clean || '' : '';
-  const previewText = preview.length > 110 ? preview.slice(0, 110) + '…' : preview;
-
-  return (
-    <div className="border border-gray-200 rounded-lg p-4">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center flex-wrap gap-2 mb-1.5">
-            <span className="text-xs font-medium text-[#c4921a] bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200 shrink-0">
-              #{thread.channel_name}
-            </span>
-            <span className="text-xs text-gray-400">{formatDate(thread.posted_at)}</span>
-            {thread.reply_count > 0 && (
-              <span className="text-xs text-gray-400">
-                {thread.reply_count} {thread.reply_count === 1 ? 'reply' : 'replies'}
-              </span>
-            )}
-          </div>
-          {full && previewText && (
-            <p className="text-sm text-gray-600 leading-relaxed">{previewText}</p>
-          )}
-        </div>
-        <div className="shrink-0 mt-0.5">
-          {!isLoggedIn ? (
-            <a
-              href="/members/login?from=/search"
-              className="text-xs font-medium text-gray-400 hover:text-[#c4921a] transition-colors whitespace-nowrap"
-            >
-              Log in to view ↗
-            </a>
-          ) : !thread.can_view_in_slack ? (
-            <span className="text-xs text-gray-400 whitespace-nowrap">Older than 30 days</span>
-          ) : full ? (
-            <a
-              href={thread.slack_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs font-medium text-[#011224] hover:text-[#c4921a] underline underline-offset-2 transition-colors whitespace-nowrap"
-            >
-              Open in Slack ↗
-            </a>
-          ) : null}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function TopMembersSection({
+function ContributorsTab({
   members,
   isLoggedIn,
 }: {
   members: (TopMember | AnonMember)[];
   isLoggedIn: boolean;
 }) {
-  if (!members.length) return null;
+  if (!isLoggedIn) return <GuestCTA />;
+  if (!members.length) return <div className="text-sm text-gray-400 text-center py-10">No contributors found.</div>;
 
   return (
-    <div className="mt-8">
-      <div className="flex items-baseline justify-between mb-3">
-        <h2 className="text-sm font-semibold text-[#011224]">Top Contributors on This Topic</h2>
-        {!isLoggedIn && (
-          <a
-            href="/members/login?from=/search"
-            className="text-xs text-[#c4921a] hover:underline"
+    <div className="space-y-2">
+      {members.map((m, i) => {
+        const label = isNamedMember(m) ? m.name : `Member ${m.rank}`;
+        const initial = isNamedMember(m) ? m.name.charAt(0).toUpperCase() : String(m.rank);
+        return (
+          <div
+            key={i}
+            className="flex items-center gap-3 border border-gray-200 rounded-lg px-4 py-3"
           >
-            Sign in to see names
-          </a>
-        )}
-      </div>
-      <div className="flex flex-wrap gap-2">
-        {members.map((m, i) => {
-          const label = isNamedMember(m) ? m.name : `Member ${m.rank}`;
-          const initial = isNamedMember(m) ? m.name.charAt(0).toUpperCase() : String(m.rank);
-          return (
-            <div
-              key={i}
-              className="flex items-center gap-1.5 bg-gray-50 border border-gray-200 rounded-full px-3 py-1.5"
-            >
-              <div className="w-5 h-5 rounded-full bg-[#011224] text-white text-xs flex items-center justify-center font-medium shrink-0">
-                {initial}
-              </div>
-              <span className="text-sm text-gray-700">{label}</span>
-              <span className="text-xs text-gray-400">{m.post_count}</span>
+            <div className="w-8 h-8 rounded-full bg-[#011224] text-white text-sm flex items-center justify-center font-medium shrink-0">
+              {initial}
             </div>
-          );
-        })}
-      </div>
+            <span className="text-sm font-medium text-[#011224] flex-1">{label}</span>
+            <span className="text-xs text-gray-400">{m.post_count} {m.post_count === 1 ? 'post' : 'posts'}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function ThreadsTab({
+  threads,
+  isLoggedIn,
+}: {
+  threads: (ThreadResult | ThreadPreview)[];
+  isLoggedIn: boolean;
+}) {
+  if (!isLoggedIn) return <GuestCTA />;
+  if (!threads.length) return <div className="text-sm text-gray-400 text-center py-10">No threads found.</div>;
+
+  return (
+    <div className="space-y-3">
+      {threads.map((thread, i) => {
+        const full = isFullThread(thread);
+        const preview = full ? thread.messages[0]?.text_clean || '' : '';
+        const previewText = preview.length > 120 ? preview.slice(0, 120) + '…' : preview;
+
+        return (
+          <div key={i} className="border border-gray-200 rounded-lg p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center flex-wrap gap-2 mb-1.5">
+                  <span className="text-xs font-medium text-[#c4921a] bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200 shrink-0">
+                    #{thread.channel_name}
+                  </span>
+                  <span className="text-xs text-gray-400">{formatDate(thread.posted_at)}</span>
+                  {thread.reply_count > 0 && (
+                    <span className="text-xs text-gray-400">
+                      {thread.reply_count} {thread.reply_count === 1 ? 'reply' : 'replies'}
+                    </span>
+                  )}
+                </div>
+                {full && previewText && (
+                  <p className="text-sm text-gray-600 leading-relaxed">{previewText}</p>
+                )}
+              </div>
+              <div className="shrink-0 mt-0.5">
+                {!thread.can_view_in_slack ? (
+                  <span className="text-xs text-gray-400 whitespace-nowrap">Older than 30 days</span>
+                ) : full ? (
+                  <a
+                    href={thread.slack_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs font-medium text-[#011224] hover:text-[#c4921a] underline underline-offset-2 transition-colors whitespace-nowrap"
+                  >
+                    Open in Slack ↗
+                  </a>
+                ) : null}
+              </div>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -162,6 +153,7 @@ export default function SearchClient({ isLoggedIn }: { isLoggedIn: boolean }) {
   const [data, setData] = useState<SearchData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<Tab>('ai');
   const abortRef = useRef<AbortController | null>(null);
 
   const search = useCallback(async (q: string) => {
@@ -173,6 +165,7 @@ export default function SearchClient({ isLoggedIn }: { isLoggedIn: boolean }) {
     setLoading(true);
     setError(null);
     setData(null);
+    setActiveTab('ai');
 
     try {
       const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`, {
@@ -194,7 +187,14 @@ export default function SearchClient({ isLoggedIn }: { isLoggedIn: boolean }) {
     search(query);
   };
 
-  const hasResults = data && (data.answer || data.threads.length > 0);
+  const contributorCount = data?.topMembers?.length ?? 0;
+  const threadCount = data?.threads?.length ?? 0;
+
+  const tabs: { id: Tab; label: string }[] = [
+    { id: 'ai', label: 'AI Summary' },
+    { id: 'contributors', label: `Top Contributors${data ? ` (${contributorCount})` : ''}` },
+    { id: 'threads', label: `Relevant Threads${data ? ` (${threadCount})` : ''}` },
+  ];
 
   return (
     <div>
@@ -230,43 +230,37 @@ export default function SearchClient({ isLoggedIn }: { isLoggedIn: boolean }) {
       )}
 
       {data !== null && !loading && (
-        <>
-          {!hasResults ? (
-            <div className="text-sm text-gray-400 text-center py-10">
-              No matching discussions found. Try rephrasing your question.
-            </div>
-          ) : (
-            <div>
-              {/* Synthesized answer */}
-              {data.answer && (
-                <AnswerCard
-                  answer={data.answer}
-                  isLoggedIn={isLoggedIn}
-                  threadCount={data.threads.length}
-                />
-              )}
+        <div>
+          {/* Tab bar */}
+          <div className="border-b border-gray-200 mb-6">
+            <nav className="-mb-px flex gap-6">
+              {tabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`text-sm font-medium pb-3 border-b-2 transition-colors whitespace-nowrap ${
+                    activeTab === tab.id
+                      ? 'border-[#c4921a] text-[#011224]'
+                      : 'border-transparent text-gray-400 hover:text-gray-600'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </nav>
+          </div>
 
-              {/* Thread cards */}
-              {data.threads.length > 0 && (
-                <div>
-                  <h2 className="text-sm font-semibold text-[#011224] mb-3">
-                    Relevant Threads ({data.threads.length})
-                  </h2>
-                  <div className="space-y-3">
-                    {data.threads.map((thread, i) => (
-                      <ThreadCard key={i} thread={thread} isLoggedIn={isLoggedIn} />
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Top contributors */}
-              {data.topMembers.length > 0 && (
-                <TopMembersSection members={data.topMembers} isLoggedIn={isLoggedIn} />
-              )}
-            </div>
+          {/* Tab content */}
+          {activeTab === 'ai' && (
+            <AnswerTab answer={data.answer} threadCount={threadCount} />
           )}
-        </>
+          {activeTab === 'contributors' && (
+            <ContributorsTab members={data.topMembers} isLoggedIn={isLoggedIn} />
+          )}
+          {activeTab === 'threads' && (
+            <ThreadsTab threads={data.threads} isLoggedIn={isLoggedIn} />
+          )}
+        </div>
       )}
     </div>
   );
