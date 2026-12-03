@@ -140,6 +140,7 @@ const SERIES: Series[] = [
       },
       {
         coverImage: "/podcast-ep-agenticsales-7.jpg",
+        substack: "https://gtmcouncil.substack.com/p/superhumans-amanda-1mind",
         spotify: "https://open.spotify.com/episode/6b8Z9ReNKahWGzGzUWVfdx?si=xRLa8AejRzaU0OgBmlS5Vw",
         apple: "https://podcasts.apple.com/us/podcast/agentic-sales-amanda-1mind/id1896338897?i=1000782803145",
         youtube: "https://youtu.be/2zBkpDJ-QYE",
@@ -147,10 +148,23 @@ const SERIES: Series[] = [
     ],
   },
   {
-    title: "Marketing Agents",
+    title: "GTM Performance",
     subtitle:
-      "You can build sales agents. You can't build marketing agents. Marketing is behind and most use cases are just Claude Chat. We dive deep with vendors and practitioners actually leveraging AI in marketing.",
-    episodes: [],
+      "We dive deep into how AI is changing how reps ramp, sell and close and how they are managed.",
+    episodes: [
+      {
+        coverImage: "/podcast-ep-gtmperf-dan.webp",
+        spotify: "https://open.spotify.com/episode/0nhPKkAZBj2XktvUv1V1f0?si=LJmUIITGQYSyzOkx78SMuQ",
+        apple: "https://podcasts.apple.com/us/podcast/gtm-performance-dan-nooks/id1896338897?i=1000801561687",
+        youtube: "https://youtu.be/2XWvxdCb08E",
+      },
+      {
+        coverImage: "/podcast-ep-gtmperf-ali.webp",
+        spotify: "https://open.spotify.com/episode/0HvdQTpiYBq03U5taLAAmZ?si=W0CbDhlYQwGL0gI3-tRpsA",
+        apple: "https://podcasts.apple.com/us/podcast/gtm-performance-ari-letter-ai/id1896338897?i=1000805132025",
+        youtube: "https://youtu.be/BHCcHB9n3Y8",
+      },
+    ],
   },
 ];
 
