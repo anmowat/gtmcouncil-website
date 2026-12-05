@@ -4,6 +4,8 @@ import { Member } from "@/components/MemberCard";
 import MemberDirectory from "@/components/MemberDirectory";
 import { getMembers } from "@/lib/airtable";
 import TestimonialCarousel from "@/components/TestimonialCarousel";
+import HomepageSearchBox from "@/components/HomepageSearchBox";
+import { getSession } from "@/lib/auth";
 
 const TESTIMONIALS = [
   {
@@ -57,7 +59,8 @@ const PILLARS = [
     ),
     title: "Community",
     description: "Our community connects our members to each other and the most innovative vendors to grow our careers and lead the evolution of GTM technology.",
-    actions: [{ label: "Apply", href: "https://airtable.com/appU94hAvQcQ6XTNO/pag8kIMP7bzMXoQzG/form", gold: true }],
+    actions: [],
+    isSearch: true,
   },
   {
     icon: (
@@ -148,8 +151,11 @@ const SPONSORS = [
 export default async function HomePage() {
   let members: Member[] = [];
   let membersError: string | null = null;
+  let isLoggedIn = false;
   try {
-    members = await getMembers();
+    const [membersResult, session] = await Promise.all([getMembers(), getSession()]);
+    members = membersResult;
+    isLoggedIn = !!session;
   } catch (err) {
     membersError = err instanceof Error ? err.message : String(err);
     console.error("getMembers failed:", membersError);
@@ -195,40 +201,51 @@ export default async function HomePage() {
               >
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
                   <div className="text-gray-500 shrink-0">{pillar.icon}</div>
-                  <h3 className="text-lg font-bold" style={{ color: "#011224" }}>{pillar.title}</h3>
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-lg font-bold" style={{ color: "#011224" }}>{pillar.title}</h3>
+                    {"isSearch" in pillar && pillar.isSearch && (
+                      <span className="text-xs font-bold text-red-600 uppercase tracking-wide">Beta</span>
+                    )}
+                  </div>
                 </div>
                 <p className="text-sm text-gray-600 flex-1">{pillar.description}</p>
-                <div className="flex flex-wrap gap-2 pt-2 justify-center">
-                  {pillar.actions.map((action) => {
-                    const inner = (
-                      <span className="flex items-center gap-2">
-                        {action.label}
-                        {"icons" in action && action.icons?.map((ic) => ic)}
-                      </span>
-                    );
-                    return action.href.startsWith("http") ? (
-                      <a
-                        key={action.label}
-                        href={action.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-4 py-2 text-sm font-semibold rounded text-white transition-colors"
-                        style={{ backgroundColor: action.gold ? "#c4921a" : "#011224" }}
-                      >
-                        {inner}
-                      </a>
-                    ) : (
-                      <Link
-                        key={action.label}
-                        href={action.href}
-                        className="px-4 py-2 text-sm font-semibold rounded text-white transition-colors"
-                        style={{ backgroundColor: action.gold ? "#c4921a" : "#011224" }}
-                      >
-                        {inner}
-                      </Link>
-                    );
-                  })}
-                </div>
+                {"isSearch" in pillar && pillar.isSearch ? (
+                  <div className="pt-2">
+                    <HomepageSearchBox isLoggedIn={isLoggedIn} />
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap gap-2 pt-2 justify-center">
+                    {pillar.actions.map((action) => {
+                      const inner = (
+                        <span className="flex items-center gap-2">
+                          {action.label}
+                          {"icons" in action && action.icons?.map((ic) => ic)}
+                        </span>
+                      );
+                      return action.href.startsWith("http") ? (
+                        <a
+                          key={action.label}
+                          href={action.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-4 py-2 text-sm font-semibold rounded text-white transition-colors"
+                          style={{ backgroundColor: action.gold ? "#c4921a" : "#011224" }}
+                        >
+                          {inner}
+                        </a>
+                      ) : (
+                        <Link
+                          key={action.label}
+                          href={action.href}
+                          className="px-4 py-2 text-sm font-semibold rounded text-white transition-colors"
+                          style={{ backgroundColor: action.gold ? "#c4921a" : "#011224" }}
+                        >
+                          {inner}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             ))}
           </div>

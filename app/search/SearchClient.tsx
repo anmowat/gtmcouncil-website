@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import type { ThreadResult, ThreadPreview, TopMember, AnonMember } from '@/app/api/search/route';
 
 interface SearchData {
@@ -149,12 +150,15 @@ function ThreadsTab({
 }
 
 export default function SearchClient({ isLoggedIn }: { isLoggedIn: boolean }) {
-  const [query, setQuery] = useState('');
+  const searchParams = useSearchParams();
+  const initialQ = searchParams.get('q') ?? '';
+  const [query, setQuery] = useState(initialQ);
   const [data, setData] = useState<SearchData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<Tab>('ai');
   const abortRef = useRef<AbortController | null>(null);
+  const didAutoSearch = useRef(false);
 
   const search = useCallback(async (q: string) => {
     if (!q.trim()) return;
@@ -181,6 +185,13 @@ export default function SearchClient({ isLoggedIn }: { isLoggedIn: boolean }) {
       setLoading(false);
     }
   }, []);
+
+  useEffect(() => {
+    if (initialQ && !didAutoSearch.current) {
+      didAutoSearch.current = true;
+      search(initialQ);
+    }
+  }, [initialQ, search]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
