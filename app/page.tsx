@@ -201,12 +201,7 @@ export default async function HomePage() {
               >
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
                   <div className="text-gray-500 shrink-0">{pillar.icon}</div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-lg font-bold" style={{ color: "#011224" }}>{pillar.title}</h3>
-                    {"isSearch" in pillar && pillar.isSearch && (
-                      <span className="text-xs font-bold text-red-600 uppercase tracking-wide">Beta</span>
-                    )}
-                  </div>
+                  <h3 className="text-lg font-bold" style={{ color: "#011224" }}>{pillar.title}</h3>
                 </div>
                 <p className="text-sm text-gray-600 flex-1">{pillar.description}</p>
                 {"isSearch" in pillar && pillar.isSearch ? (

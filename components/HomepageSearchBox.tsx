@@ -26,13 +26,19 @@ export default function HomepageSearchBox({ isLoggedIn }: { isLoggedIn: boolean 
           as a GTM Council member for complete search access.
         </p>
       )}
-      <form onSubmit={handleSubmit} className="flex gap-2">
-        <input
-          type="text"
+      <form onSubmit={handleSubmit} className="flex gap-2 items-end">
+        <textarea
+          rows={2}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault();
+              if (query.trim()) handleSubmit(e as unknown as React.FormEvent);
+            }
+          }}
           placeholder="e.g. How are teams using AI for forecasting?"
-          className="flex-1 min-w-0 border-2 border-[#c4921a] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#c4921a]/40"
+          className="flex-1 min-w-0 border-2 border-[#c4921a] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#c4921a]/40 resize-none"
         />
         <button
           type="submit"
