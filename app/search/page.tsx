@@ -19,7 +19,7 @@ export default async function SearchPage() {
         </h1>
         <p className="text-sm text-gray-500 mb-6">
           {isLoggedIn ? (
-            'Members can search all discussions since Oct 1, 2026.'
+            'Members can search all discussions since Oct 15, 2026.'
           ) : (
             <>
               Guests can see anonymized summaries.{' '}
