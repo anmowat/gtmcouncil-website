@@ -148,12 +148,6 @@ const SERIES: Series[] = [
     ],
   },
   {
-    title: "Relationship Selling",
-    subtitle:
-      "In the age of AI, relationships are critical to get into accounts, multithread deals and retain customers. We deep dive into how people are leveraging relationship data in their sales motions.",
-    episodes: [],
-  },
-  {
     title: "GTM Performance",
     subtitle:
       "We dive deep into how AI is changing how reps ramp, sell and close and how they are managed.",
@@ -171,6 +165,12 @@ const SERIES: Series[] = [
         youtube: "https://youtu.be/BHCcHB9n3Y8",
       },
     ],
+  },
+  {
+    title: "Relationship Selling",
+    subtitle:
+      "In the age of AI, relationships are critical to get into accounts, multithread deals and retain customers. We deep dive into how people are leveraging relationship data in their sales motions.",
+    episodes: [],
   },
 ];
 
