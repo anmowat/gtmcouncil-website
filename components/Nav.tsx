@@ -63,23 +63,8 @@ export default function Nav() {
             </a>
           </div>
 
-          {/* Mobile: Members button always visible + hamburger */}
-          <div className="flex sm:hidden items-center gap-2" ref={menuRef}>
-            <a
-              href="https://www.gtmcouncil.com/members"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-white rounded transition-colors"
-              style={{ backgroundColor: "#c4921a" }}
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="7.5" cy="15.5" r="5.5"/>
-                <path d="M21 2l-9.6 9.6"/>
-                <path d="M15.5 7.5l3 3L22 7l-3-3"/>
-              </svg>
-              Members
-            </a>
-
+          {/* Mobile: hamburger only */}
+          <div className="flex sm:hidden items-center" ref={menuRef}>
             <button
               onClick={() => setOpen(!open)}
               aria-label="Open menu"
@@ -118,6 +103,21 @@ export default function Nav() {
                   style={{ borderColor: "#011224", color: "#011224" }}
                 >
                   Apply
+                </a>
+                <a
+                  href="https://www.gtmcouncil.com/members"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setOpen(false)}
+                  className="flex items-center justify-center gap-1.5 px-4 py-3 text-sm font-semibold text-white rounded transition-colors"
+                  style={{ backgroundColor: "#c4921a" }}
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="7.5" cy="15.5" r="5.5"/>
+                    <path d="M21 2l-9.6 9.6"/>
+                    <path d="M15.5 7.5l3 3L22 7l-3-3"/>
+                  </svg>
+                  Members
                 </a>
               </div>
             )}
