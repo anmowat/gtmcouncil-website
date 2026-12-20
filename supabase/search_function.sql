@@ -4,7 +4,7 @@
 CREATE OR REPLACE FUNCTION search_threads(
   query_embedding vector(1536),
   match_count int DEFAULT 10,
-  match_threshold float DEFAULT 0.45
+  match_threshold float DEFAULT 0.3
 )
 RETURNS TABLE (
   slack_ts text,
