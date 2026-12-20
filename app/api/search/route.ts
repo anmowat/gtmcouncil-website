@@ -59,12 +59,25 @@ function truncate(text: string, max: number) {
   return text.length <= max ? text : text.slice(0, max) + '…';
 }
 
+function notifySlack(identity: string, query: string) {
+  const webhook = process.env.SLACK_ALERTS_WEBHOOK;
+  if (!webhook) return;
+  const text = `🔍 *Search*\n*Who:* ${identity}\n*Query:* ${query}`;
+  fetch(webhook, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text }),
+  }).catch(() => {});
+}
+
 export async function GET(req: NextRequest) {
   const session = await getSession();
   const isAuthenticated = !!session;
 
   const q = req.nextUrl.searchParams.get('q')?.trim();
   if (!q) return NextResponse.json({ answer: '', threads: [], topMembers: [] });
+
+  notifySlack(session?.email ?? 'Guest', q);
 
   const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
   const db = getSupabase();
