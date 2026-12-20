@@ -181,6 +181,27 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* ── Community Search ──────────────────────────────────────── */}
+      <section className="pt-4 pb-6 px-4 bg-white">
+        <div className="max-w-2xl mx-auto">
+          <form action="/search" method="GET" className="flex gap-2">
+            <input
+              type="text"
+              name="q"
+              placeholder="e.g. How are teams using AI for forecasting?"
+              className="flex-1 px-4 py-3 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#c4921a] focus:border-transparent"
+            />
+            <button
+              type="submit"
+              className="px-6 py-3 text-sm font-semibold rounded-lg text-white transition-colors"
+              style={{ backgroundColor: "#011224" }}
+            >
+              Search
+            </button>
+          </form>
+        </div>
+      </section>
+
       {/* ── Community Pillars ─────────────────────────────────────── */}
       <section className="pt-4 pb-4 px-4 bg-white">
         <div className="max-w-7xl mx-auto">
