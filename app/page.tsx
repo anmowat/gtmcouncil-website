@@ -58,6 +58,7 @@ const PILLARS = [
     title: "Community",
     description: "Our community connects our members to each other and the most innovative vendors to grow our careers and lead the evolution of GTM technology.",
     actions: [{ label: "Apply", href: "https://airtable.com/appU94hAvQcQ6XTNO/pag8kIMP7bzMXoQzG/form", gold: true }],
+    search: true,
   },
   {
     icon: (
@@ -181,27 +182,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ── Community Search ──────────────────────────────────────── */}
-      <section className="pt-4 pb-6 px-4 bg-white">
-        <div className="max-w-2xl mx-auto">
-          <form action="/search" method="GET" className="flex gap-2">
-            <input
-              type="text"
-              name="q"
-              placeholder="e.g. How are teams using AI for forecasting?"
-              className="flex-1 px-4 py-3 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#c4921a] focus:border-transparent"
-            />
-            <button
-              type="submit"
-              className="px-6 py-3 text-sm font-semibold rounded-lg text-white transition-colors"
-              style={{ backgroundColor: "#011224" }}
-            >
-              Search
-            </button>
-          </form>
-        </div>
-      </section>
-
       {/* ── Community Pillars ─────────────────────────────────────── */}
       <section className="pt-4 pb-4 px-4 bg-white">
         <div className="max-w-7xl mx-auto">
@@ -219,6 +199,23 @@ export default async function HomePage() {
                   <h3 className="text-lg font-bold" style={{ color: "#011224" }}>{pillar.title}</h3>
                 </div>
                 <p className="text-sm text-gray-600 flex-1">{pillar.description}</p>
+                {"search" in pillar && pillar.search ? (
+                  <form action="/search" method="GET" className="flex gap-2 pt-2">
+                    <input
+                      type="text"
+                      name="q"
+                      placeholder="e.g. How are teams using AI for forecasting?"
+                      className="flex-1 min-w-0 px-3 py-2 rounded border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#c4921a] focus:border-transparent"
+                    />
+                    <button
+                      type="submit"
+                      className="px-4 py-2 text-sm font-semibold rounded text-white transition-colors shrink-0"
+                      style={{ backgroundColor: "#6b7280" }}
+                    >
+                      Search
+                    </button>
+                  </form>
+                ) : (
                 <div className="flex flex-wrap gap-2 pt-2 justify-center">
                   {pillar.actions.map((action) => {
                     const inner = (
@@ -250,6 +247,7 @@ export default async function HomePage() {
                     );
                   })}
                 </div>
+                )}
               </div>
             ))}
           </div>
