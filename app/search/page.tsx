@@ -7,9 +7,14 @@ export const metadata = {
   title: 'Search Threads | GTM Council',
 };
 
-export default async function SearchPage() {
-  const session = await getSession();
+export default async function SearchPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const [session, params] = await Promise.all([getSession(), searchParams]);
   const isLoggedIn = !!session;
+  const initialQuery = params.q ?? '';
 
   return (
     <div className="min-h-screen bg-white">
@@ -32,7 +37,7 @@ export default async function SearchPage() {
             </>
           )}
         </p>
-        <SearchClient isLoggedIn={isLoggedIn} />
+        <SearchClient isLoggedIn={isLoggedIn} initialQuery={initialQuery} />
       </div>
     </div>
   );

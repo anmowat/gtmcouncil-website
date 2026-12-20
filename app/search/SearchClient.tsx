@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import type { ThreadResult, ThreadPreview, TopMember, AnonMember } from '@/app/api/search/route';
 
 interface SearchData {
@@ -148,8 +148,8 @@ function ThreadsTab({
   );
 }
 
-export default function SearchClient({ isLoggedIn }: { isLoggedIn: boolean }) {
-  const [query, setQuery] = useState('');
+export default function SearchClient({ isLoggedIn, initialQuery = '' }: { isLoggedIn: boolean; initialQuery?: string }) {
+  const [query, setQuery] = useState(initialQuery);
   const [data, setData] = useState<SearchData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -180,6 +180,11 @@ export default function SearchClient({ isLoggedIn }: { isLoggedIn: boolean }) {
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    if (initialQuery.trim()) search(initialQuery);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
